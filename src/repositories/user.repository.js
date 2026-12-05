@@ -60,6 +60,7 @@ class UserRepository {
     const update = {
       $set: {
         'onboarding.goal': onboardingData.goal,
+        'onboarding.secondaryGoals': onboardingData.secondaryGoals,
         'onboarding.dietaryPreference': onboardingData.dietaryPreference,
         'onboarding.nutritionFocuses': onboardingData.nutritionFocuses,
         'onboarding.favouriteCuisines': onboardingData.favouriteCuisines,

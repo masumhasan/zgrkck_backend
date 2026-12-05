@@ -110,7 +110,7 @@ class MealPlanService {
       carbsG: Math.round(per.carbs || 0),
       fatG: Math.round(per.fat || 0),
       nutritionStatus: n.status,
-      servings: recipe.yield?.servings || 2,
+      servings: onboarding.householdServings || recipe.yield?.servings || 2, // household size (spec 9.2)
       imageUrl: recipe.media?.imageUrl || '',
       cookTimeMinutes: recipe.timing?.totalMinutes || 25,
       isFavorite: false,

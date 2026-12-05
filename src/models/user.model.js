@@ -157,10 +157,16 @@ const userSchema = new mongoose.Schema(
     },
     onboarding: {
       // Step 1: Goals
+      // the primary goal: drives ranking and the nutrition target
       goal: {
         type: String,
         trim: true,
         default: null,
+      },
+      // other goals the user picked: they only break ties in ranking (spec 4.2 screen 2)
+      secondaryGoals: {
+        type: [String],
+        default: [],
       },
       // Step 2: Dietary Preferences & Nutrition Focuses
       dietaryPreference: {

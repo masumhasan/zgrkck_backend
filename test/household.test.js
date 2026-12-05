@@ -77,3 +77,12 @@ test('plans use the union once there are members, and the owner alone otherwise'
   assert.deepStrictEqual(lax.allergies, ['Peanuts']);
   assert.strictEqual(lax.hasNoRestrictions, false);
 });
+
+test('default servings count onboarding adults/children who are not members yet, once', () => {
+  const { householdPortions } = require('../src/services/household.service');
+  assert.strictEqual(householdPortions({ adultsCount: 2, childrenCount: 1 }, []), 2.5); // owner + 1 adult + 1 child
+  assert.strictEqual(householdPortions({}, []), 1); // nothing said: just the owner
+  const child = { role: 'child', portionFactor: 0.5 };
+  assert.strictEqual(householdPortions({ adultsCount: 2, childrenCount: 1 }, [child]), 2.5); // the added child is not counted twice
+  assert.strictEqual(householdPortions({ adultsCount: 2, childrenCount: 1 }, [child, { role: 'adult', portionFactor: 1.25 }]), 2.75);
+});

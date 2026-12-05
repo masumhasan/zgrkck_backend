@@ -23,7 +23,7 @@ const profile = (onboarding = {}) => {
   const allergies = onboarding.hasNoRestrictions ? [] : cleanList(onboarding.allergies).map(normaliseAllergen);
   return {
     allergies,
-    avoid: onboarding.hasNoRestrictions ? [] : cleanList(onboarding.specificIngredients),
+    avoid: cleanList(onboarding.specificIngredients), // "None" answers the allergy question only; disliked ingredients still apply
     vegan: has('vegan'),
     vegetarian: has('vegetarian') || has('jain'),
     pescatarian: has('pescatarian'),

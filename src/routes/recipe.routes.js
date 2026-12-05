@@ -12,6 +12,7 @@ const { validate } = require('../middleware/validation.middleware');
 const { createRecipeSchema, importLinkSchema, importTextSchema, draftStepsSchema } = require('../validators/user_recipe.validator');
 const recipeStepsDraft = require('../services/recipe_steps_draft.service');
 const recipeImportService = require('../services/recipe_import.service');
+const recipePhotoService = require('../services/recipe_photo.service');
 const { createRateLimiter } = require('../middleware/rate_limit.middleware');
 const { authGuard, optionalAuth } = require('../middleware/auth.middleware');
 const { successResponse, errorResponse } = require('../utils/response.util');
@@ -79,6 +80,15 @@ const importRoute = (run) => async (req, res, next) => {
 router.post('/import/link', authGuard, importLimiter, validate(importLinkSchema), importRoute((req) => recipeImportService.fromLink(req.body.url)));
 router.post('/import/text', authGuard, importLimiter, validate(importTextSchema), importRoute((req) => recipeImportService.fromText(req.body.text)));
 router.post('/import/photo', authGuard, importLimiter, express.raw({ type: ['image/*', 'application/octet-stream'], limit: '8mb' }), importRoute((req) => recipeImportService.fromPhoto(req.body)));
+
+// a photo the user took or picked for their own recipe (optional); returns the URL to save with the recipe
+router.post('/photo', authGuard, importLimiter, express.raw({ type: ['image/*', 'application/octet-stream'], limit: '5mb' }), async (req, res, next) => {
+  try {
+    return successResponse(res, await recipePhotoService.uploadRecipePhoto(req.user.id, req.body), 'Photo uploaded');
+  } catch (err) {
+    next(err);
+  }
+});
 
 // AI-drafted preparation steps for the creator's ingredient list (a draft, nothing saved)
 router.post('/draft-steps', authGuard, importLimiter, validate(draftStepsSchema), async (req, res, next) => {

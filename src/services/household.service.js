@@ -9,7 +9,7 @@ const uniq = (list) => [...new Set(list)];
 // A "person" is the owner (id "me", from onboarding) or a stored member, in one shape.
 const ownerPerson = (user) => {
   const o = user.onboarding || {};
-  const none = o.hasNoRestrictions; // "no restrictions" switches the owner's allergy/ingredient rules off
+  const none = o.hasNoRestrictions; // "None" answers the allergy question only: it switches the owner's allergens off, not disliked ingredients
   const prefs = [o.dietaryPreference, ...(o.dietaryRestrictions || [])].filter((p) => p && p !== 'No preference');
   return {
     id: 'me',
@@ -19,7 +19,7 @@ const ownerPerson = (user) => {
     portionFactor: 1,
     preferences: prefs,
     allergies: none ? [] : o.allergies || [],
-    excludedIngredients: none ? [] : o.specificIngredients || [],
+    excludedIngredients: o.specificIngredients || [],
     diets: prefs,
   };
 };
@@ -61,10 +61,21 @@ const householdProfile = (onboarding, members) => {
   return { ...onboarding, ...union, hasNoRestrictions: false };
 };
 
+// Default servings for a meal: the owner plus every member's portion, plus people the owner counted in onboarding
+// (adults / children) who are not added as members yet (1 portion per adult, 0.5 per child) - never counted twice.
+const householdPortions = (onboarding = {}, members = []) => {
+  const people = [{ role: 'adult', portionFactor: 1 }, ...members];
+  const count = (role) => people.filter((p) => p.role === role).length;
+  const unlisted = Math.max(0, (onboarding.adultsCount ?? 1) - count('adult')) + 0.5 * Math.max(0, (onboarding.childrenCount ?? 0) - count('child'));
+  return people.reduce((sum, p) => sum + p.portionFactor, 0) + unlisted;
+};
+
 const planProfile = async (userId, onboarding) => {
   const user = await User.findById(userId).select('planForHousehold').lean().exec();
-  if (user?.planForHousehold === false) return onboarding;
-  return householdProfile(onboarding, await HouseholdMember.find({ userId }).lean().exec());
+  if (user?.planForHousehold === false) return { ...onboarding, householdServings: 1 };
+  const members = await HouseholdMember.find({ userId }).lean().exec();
+  // householdServings rides along on the profile so every plan meal starts at the household's size
+  return { ...householdProfile(onboarding, members), householdServings: Math.min(12, Math.max(1, Math.round(householdPortions(onboarding, members)))) };
 };
 
 const setPlanMode = async (userId, planForHousehold) => {
@@ -92,7 +103,7 @@ const listHousehold = async (userId) => {
     totals: { total: people.length, adults: people.length - children, children },
     planForHousehold,
     // Σ portion factors: the default servings for a meal (REQ-PLAN-06); just the owner when planning for one
-    portions: (planForHousehold ? people : people.slice(0, 1)).reduce((sum, p) => sum + p.portionFactor, 0),
+    portions: planForHousehold ? householdPortions(user.onboarding, people.slice(1)) : 1,
   };
 };
 
@@ -116,4 +127,4 @@ const deleteMember = async (userId, id) => {
   return { success: true };
 };
 
-module.exports = { listHousehold, createMember, updateMember, deleteMember, loadPeople, unionProfile, householdProfile, planProfile, setPlanMode };
+module.exports = { listHousehold, createMember, updateMember, deleteMember, loadPeople, unionProfile, householdProfile, householdPortions, planProfile, setPlanMode };

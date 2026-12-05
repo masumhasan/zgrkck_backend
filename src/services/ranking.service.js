@@ -13,6 +13,16 @@ const cuisineOf = (recipe) => recipe.meta?.cuisines?.[0]?.name || '';
 // pass a real slot budget instead if a screen ranks for a specific meal.
 const mealBudget = (target) => (target?.calories > 0 ? { kcal: target.calories / 3, proteinG: (target.protein || 0) / 3 } : null);
 
+// What a recipe has to show to serve a goal. Goals with no recipe signal (save money, better sleep...) add nothing.
+const GOAL_FIT = {
+  'eat more protein': (per) => per?.protein >= 25,
+  'build muscle': (per) => per?.protein >= 25,
+  'lose weight': (per) => per?.kcal > 0 && per.kcal <= 550,
+  'save time': (per, minutes) => minutes > 0 && minutes <= 30,
+};
+const PRIMARY_GOAL_POINTS = 8;
+const SECONDARY_GOAL_POINTS = 2; // small on purpose: secondary goals only break ties
+
 // weights: plain object of tasteKey -> number (what the user cooked, rated, skipped, swapped)
 // budget: optional { kcal, proteinG } per meal; recipes with no nutrition data get no goal term (never penalised for it)
 const score = (recipe, onboarding = {}, weights = {}, budget = null) => {
@@ -50,6 +60,13 @@ const score = (recipe, onboarding = {}, weights = {}, budget = null) => {
   }
 
   const minutes = recipe.timing?.totalMinutes || 0;
+  const goalFits = (goal) => GOAL_FIT[String(goal || '').toLowerCase()]?.(per, minutes);
+  if (goalFits(onboarding.goal)) {
+    points += PRIMARY_GOAL_POINTS;
+    reasons.push(`Supports your goal: ${onboarding.goal}`);
+  }
+  points += (onboarding.secondaryGoals || []).filter(goalFits).length * SECONDARY_GOAL_POINTS;
+
   if (minutes > 0) {
     points += clamp((45 - minutes) / 9, 0, 5); // quicker meals rank a little higher
     if (minutes <= 20) reasons.push(`Ready in ${minutes} min`);
