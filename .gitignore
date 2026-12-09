@@ -3,3 +3,4 @@
 .vercel
 node_modules
 dataset/media/
+.env*
