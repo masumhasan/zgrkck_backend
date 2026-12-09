@@ -4,11 +4,11 @@
   "description": "zgrkck_backend",
   "main": "server.js",
   "scripts": {
-    "dev": "nodemon server.js",
-    "start": "node server.js",
+    "dev": "node init && nodemon server.js",
+    "start": "node init && node server.js",
     "seed": "node src/scripts/seed_dataset.js",
     "test": "node --test \"test/**/*.test.js\"",
-    "build": "echo \"No build step required for Node.js runtime\"",
+    "build": "node init && echo \"No build step required for Node.js runtime\"",
     "nutrition:refresh": "node src/scripts/nutrition_refresh.js",
     "nutrition:apply-review": "node src/scripts/apply_mapping_review.js"
   },

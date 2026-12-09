@@ -1,5 +1,4 @@
-.env
-.env.*
 .vercel
 node_modules
 dataset/media/
+config.bat
