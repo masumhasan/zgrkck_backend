@@ -40,18 +40,12 @@ class UserRepository {
   }
 
   async updatePersonalInfo(userId, personalInfoData) {
-    const update = {
-      $set: {
-        'personalInfo.age': personalInfoData.age,
-        'personalInfo.height': personalInfoData.height,
-        'personalInfo.heightUnit': personalInfoData.heightUnit || 'cm',
-        'personalInfo.weight': personalInfoData.weight,
-        'personalInfo.weightUnit': personalInfoData.weightUnit || 'kg',
-        'personalInfo.gender': personalInfoData.gender,
-        personalInfoCompleted: true,
-      },
-    };
-    return User.findByIdAndUpdate(userId, update, { returnDocument: 'after' })
+    const set = { personalInfoCompleted: true };
+    // only the fields the user filled in; the rest keep their saved value
+    ['age', 'height', 'heightUnit', 'weight', 'weightUnit', 'gender'].forEach((k) => {
+      if (personalInfoData[k] != null) set[`personalInfo.${k}`] = personalInfoData[k];
+    });
+    return User.findByIdAndUpdate(userId, { $set: set }, { returnDocument: 'after' })
       .lean()
       .exec();
   }
