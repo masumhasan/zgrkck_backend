@@ -24,7 +24,7 @@ async function draftSteps({ title = '', ingredients }) {
   const userText = `Recipe: ${title || 'untitled'}\nIngredients:\n${ingredients.map((i) => `- ${line(i)}`).join('\n')}`;
   let steps;
   try {
-    steps = cleanSteps(await openai.chatJson({ system: SYSTEM_PROMPT, userText, timeoutMs: 30000 }));
+    steps = cleanSteps(await openai.chatJson({ system: SYSTEM_PROMPT, userText, timeoutMs: 30000, maxTokens: 800, label: 'draft-steps' }));
   } catch {
     throw httpError("Drafting steps isn't available right now. You can write them yourself.", 503, 'AI_UNAVAILABLE');
   }

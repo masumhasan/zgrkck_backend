@@ -46,7 +46,7 @@ async function scanReceipt(buf) {
   if (!type) throw httpError('Please use a JPEG, PNG or WebP photo.', 415);
   if (!openai.configured()) throw httpError("Receipt scanning isn't available right now. Type your list instead.", 503);
   const out = await openai
-    .chatJson({ system: RECEIPT_PROMPT, userText: 'List the groceries on this receipt.', imageDataUrl: `data:image/${type};base64,${buf.toString('base64')}` })
+    .chatJson({ system: RECEIPT_PROMPT, userText: 'List the groceries on this receipt.', imageDataUrl: `data:image/${type};base64,${buf.toString('base64')}`, label: 'receipt-scan' })
     .catch((err) => {
       console.error('Receipt AI failed:', err.message);
       throw httpError("Receipt scanning isn't available right now. Type your list instead.", 503);

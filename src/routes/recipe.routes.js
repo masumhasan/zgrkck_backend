@@ -33,9 +33,10 @@ router.get('/', optionalAuth, async (req, res, next) => {
   }
 });
 
-// AI semantic search
-router.post('/ai-search', optionalAuth, exploreController.aiSearch.bind(exploreController));
-router.get('/ai-search', optionalAuth, exploreController.aiSearch.bind(exploreController));
+// AI semantic search: each search can call the AI, so it needs a signed-in user and is limited per user
+const searchLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 40, keyFn: (req) => req.user.id });
+router.post('/ai-search', authGuard, searchLimiter, exploreController.aiSearch.bind(exploreController));
+router.get('/ai-search', authGuard, searchLimiter, exploreController.aiSearch.bind(exploreController));
 
 // Personalized surprise me recommendation
 router.get('/surprise-me', optionalAuth, exploreController.getSurpriseMe.bind(exploreController));

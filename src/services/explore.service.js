@@ -1,63 +1,17 @@
-const https = require('https');
 const mongoose = require('mongoose');
 const { Recipe } = require('../models/recipe.model');
 const { PantryItem } = require('../models/pantry.model');
 const { User } = require('../models/user.model');
-const { config } = require('../config/env');
+const { configured, chatJson } = require('./openai_json.service');
 const { buildSafeFilter, filterSafe, escapeRegex } = require('./safety_filter.service');
 const { publicNutrition } = require('../utils/nutrition_public.util');
 
 // explore service — handles AI semantic search and personalized surprise me recommendations
 class ExploreService {
-  // Call OpenAI with timeout and graceful fallback
+  // One short AI call to read the query; any failure (no key, timeout, daily cap) returns null and the local parser is used
   async _callOpenAI(prompt) {
-    if (!config.openaiApiKey || config.openaiApiKey.includes('PLACEHOLDER')) {
-      return null;
-    }
-    return new Promise((resolve) => {
-      const payload = JSON.stringify({
-        model: 'gpt-4o-mini',
-        messages: [{ role: 'user', content: prompt }],
-        temperature: 0.2,
-        response_format: { type: 'json_object' },
-      });
-
-      const req = https.request(
-        {
-          hostname: 'api.openai.com',
-          path: '/v1/chat/completions',
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${config.openaiApiKey}`,
-          },
-          timeout: 4000,
-        },
-        (res) => {
-          let body = '';
-          res.on('data', (c) => (body += c));
-          res.on('end', () => {
-            if (res.statusCode >= 200 && res.statusCode < 300) {
-              try {
-                const data = JSON.parse(body);
-                resolve(JSON.parse(data.choices[0].message.content));
-              } catch (_) {
-                resolve(null);
-              }
-            } else {
-              resolve(null);
-            }
-          });
-        }
-      );
-      req.on('error', () => resolve(null));
-      req.on('timeout', () => {
-        req.destroy();
-        resolve(null);
-      });
-      req.write(payload);
-      req.end();
-    });
+    if (!configured()) return null;
+    return chatJson({ system: 'You are an AI for Mealist app.', userText: prompt, timeoutMs: 4000, maxTokens: 200, label: 'search-intent' }).catch(() => null);
   }
 
   // Smart local NLP parser for recipe search query

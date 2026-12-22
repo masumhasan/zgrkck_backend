@@ -54,6 +54,8 @@ const composePlan = async ({ slots, candidates, pools, chat = chatJson, isConfig
       system: SYSTEM,
       userText: JSON.stringify({ slots: slots.map((s) => ({ date: s.date, mealType: s.type })), candidates: candidates.map(describe) }),
       timeoutMs: 20000,
+      maxTokens: 2000,
+      label: 'plan-compose',
     });
     return validateComposition(raw, slots, new Map(candidates.map((r) => [String(r._id), r])), pools);
   } catch (err) {

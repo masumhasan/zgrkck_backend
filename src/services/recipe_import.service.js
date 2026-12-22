@@ -70,7 +70,7 @@ async function finish(draft) {
 
 async function aiStructure(text, imageDataUrl = null) {
   try {
-    const out = await openai.chatJson({ system: SYSTEM_PROMPT, userText: clip(text, 12000) || 'Read the recipe in this photo.', imageDataUrl });
+    const out = await openai.chatJson({ system: SYSTEM_PROMPT, userText: clip(text, 12000) || 'Read the recipe in this photo.', imageDataUrl, label: 'recipe-import' });
     return out && typeof out === 'object' ? out : null;
   } catch (err) {
     console.error('Recipe AI structuring failed:', err.message);

@@ -19,6 +19,7 @@ const config = {
   otpEmail: process.env.OTP_EMAIL || '',
   appPassword: process.env.APP_PASSWORD || '',
   openaiApiKey: process.env.OPENAI_API_KEY || '',
+  // hard backstop on OpenAI spend: total calls per rolling 24 h across all users/instances  aiDailyCallLimit: parseInt(process.env.AI_DAILY_CALL_LIMIT, 10) || 1500,
   cloudinary: {
     cloudName: process.env.CLOUDINARY_CLOUD_NAME || '',
     apiKey: process.env.CLOUDINARY_API_KEY || '',

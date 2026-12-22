@@ -7,7 +7,7 @@ const { successResponse, errorResponse } = require('../utils/response.util');
 class ExploreController {
   async aiSearch(req, res, next) {
     try {
-      const query = req.body?.query || req.query?.query || req.query?.q || '';
+      const query = String(req.body?.query || req.query?.query || req.query?.q || '').slice(0, 200); // caps what is sent to the AI
       let user = null;
       if (req.user?.id) {
         user = await User.findById(req.user.id).lean();
